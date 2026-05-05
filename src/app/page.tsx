@@ -5,10 +5,30 @@ import Image from "next/image";
 import styles from "./page.module.css";
 import { Eye, EyeClosed } from "lucide-react";
 import { useState } from "react";
+import { useAuthReq } from "./-mutation";
+
+type MutationError ={
+  response?: {
+    data?:{
+      message?: string
+    }
+  }
+}
 
 export default function Home() {
 
   const [showPassword, setShowPassword] = useState(false)
+  const {mutate, isPending, error, isError} = useAuthReq()
+
+  const [loginState, setLoginState] = useState({
+    email: "",
+    password: ""
+  })
+
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e?. preventDefault();
+    mutate(loginState)
+  }
 
   return (
     <div className={styles.page}>
@@ -21,6 +41,7 @@ export default function Home() {
           height={20}
           priority
         />
+        <form >
         <div className={styles.intro}>
           <input
             type="text"
@@ -41,8 +62,12 @@ export default function Home() {
               className="w-100 border-b-2"
               placeholder="password" />
           </div>
-          <button className="w-full bg-blue-400 text-white rounded">Submit</button>
+          <button 
+          disabled={isPending}
+          className="w-full bg-blue-400 text-white rounded">Submit
+          </button>
         </div>
+        </form>
       </main>
     </div>
   );
