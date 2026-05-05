@@ -17,6 +17,14 @@ type MutationError ={
 
 export default function Home() {
 
+  const successLogin = (data:{
+    
+  }) => {
+
+  
+    // localStorage.setItem("token_login", data?.token)
+  }
+
   const [showPassword, setShowPassword] = useState(false)
   const {mutate, isPending, error, isError} = useAuthReq()
 
@@ -41,7 +49,14 @@ export default function Home() {
           height={20}
           priority
         />
-        <form >
+
+         {
+          isError &&
+          (error as MutationError)?.response?.data?.message &&
+          <span className="text-red-300 my-3">{(error as MutationError)?.response?.data?.message}</span>
+        }
+
+        <form onSubmit={onSubmit}>
         <div className={styles.intro}>
           <input
             type="text"

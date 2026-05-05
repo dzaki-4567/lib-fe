@@ -2,26 +2,24 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {auth} from "@/service/authService"
 
 
-export const useAuthReq = () => {
+export const useAuthReq = (onSuccess: ) => {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: async (data:{
       email:string;
       password:string;
-    }) => await auth (data), 
-    onSuccess: (response) => {
-      queryClient.invalidateQueries(response)
+    }) => {
+      const response = await auth(data)
+        return response
+    }, onSuccess: (response) => {
+      queryClient.invalidateQueries({queryKey: ['token']});
       
     },
-    onError: (err:{
-      response?:{
-        data?:{
-          message?: string
-        }
-      }
+    onError: async (err:{
+      response: unknown
     }) => {
-      return err?.response
-    }
+      return err?.response || "err"
+    },
   })
 }
